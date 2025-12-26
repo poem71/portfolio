@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✨ {{ post.title }} | بلاگ{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ---------- 1. CSS Variables (Dark / Light) ---------- */
+:root{
+    --bg-grad-start:#2c3e50;
+    --bg-grad-end:#4a6491;
+    --glass-bg:rgba(255,255,255,.15);
+    --glass-border:rgba(255,255,255,.25);
+    --text-main:#fff;
+    --text-muted:rgba(255,255,255,.75);
+    --accent:#4CAF50;
+}
+@media (prefers-color-scheme:dark){
+    :root{
+        --bg-grad-start:#0f0c29;
+        --bg-grad-end:#302b63;
+        --glass-bg:rgba(0,0,0,.25);
+        --glass-border:rgba(255,255,255,.1);
+        --text-main:#fff;
+        --text-muted:rgba(255,255,255,.65);
+    }
+}
+
+
+/* ---------- 2. Hero ---------- */
+.hero-section{
+    position:relative;
+    min-height:70vh;
+    display:flex;align-items:center;
+    overflow:hidden;
+}
+.hero-particles{
+    position:absolute;inset:0;pointer-events:none;
+}
+.particle{
+    position:absolute;
+    width:20px;height:20px;
+    background:var(--accent);
+    border-radius:50%;
+    opacity:.15;
+    animation:float 20s linear infinite;
+}
+@keyframes float{
+    0%{transform:translateY(0) rotate(0deg);}
+    100%{transform:translateY(-100vh) rotate(720deg);}
+}
+
+.hero-title{
+    font-family:'Lalezar',cursive;
+    font-size:3.5rem;
+    text-shadow:0 10px 30px rgba(0,0,0,.5);
+    display:inline-block;
+}
+.hero-excerpt{font-size:1.4rem;color:var(--text-muted);max-width:800px;line-height:1.6;}
+.meta-card{
+    background:var(--glass-bg);
+    backdrop-filter:blur(10px);
+    border:1px solid var(--glass-border);
+    border-radius:15px;
+    padding:1.5rem;
+    display:flex;flex-wrap:wrap;gap:2rem;align-items:center;
+}
+.reading-badge{
+    background:linear-gradient(45deg,var(--accent),#8BC34A);
+    color:#fff;padding:.5rem 1.2rem;border-radius:50px;font-weight:bold;font-size:.9rem;
+}
+
+/* ---------- 3. Article ---------- */
+.article-container{background:#fff;color:#333;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.15);}
+.article-content{font-size:1.2rem;line-height:1.9;text-align:justify;}
+.article-content h2,.article-content h3{position:relative;color:#2c3e50;}
+.article-content pre{position:relative;background:#2d3748;color:#e2e8f0;padding:2rem;border-radius:10px;overflow-x:auto;}
+.article-content blockquote{border-right:4px solid var(--accent);padding-right:2rem;margin:2rem 0;font-style:italic;background:rgba(76,175,80,.05);border-radius:10px;}
+
+/* ---------- 4. Sticky TOC ---------- */
+.toc-sticky{position:sticky;top:100px;}
+.toc-box{background:var(--glass-bg);backdrop-filter:blur(10px);border:1px solid var(--glass-border);border-radius:15px;padding:1.5rem;}
+.toc-box ul{list-style:none;padding:0;margin:0;}
+.toc-box a{color:var(--text-muted);text-decoration:none;display:flex;align-items:center;gap:.5rem;padding:.4rem 0;transition:.3s;}
+.toc-box a:hover,.toc-box a.active{color:var(--accent);}
+
+/* ---------- 5. Share & Like ---------- */
+.share-like-bar{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;margin:2rem 0;}
+.share-box{display:flex;gap:.5rem;}
+.share-btn{
+    display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;
+    background:var(--glass-bg);color:var(--text-main);border:1px solid var(--glass-border);transition:.3s;
+}
+.share-btn:hover{background:var(--accent);color:#fff;transform:translateY(-3px);}
+.like-btn{
+    display:flex;align-items:center;gap:.5rem;background:var(--glass-bg);border:1px solid var(--glass-border);
+    color:var(--text-main);padding:.5rem 1.2rem;border-radius:50px;cursor:pointer;transition:.3s;
+}
+.like-btn:hover{transform:translateY(-3px);}
+.like-btn.liked{background:#e91e63;border-color:#e91e63;color:#fff;}
+.like-btn.animate{animation:pop .4s ease;}
+@keyframes pop{0%{transform:scale(1);}50%{transform:scale(1.25);}100%{transform:scale(1);}}
+
+/* ---------- 6. Code Copy ---------- */
+.copy-code-btn{
+    position:absolute;top:.5rem;left:.5rem;background:rgba(255,255,255,.15);color:#fff;border:none;
+    padding:.25rem .6rem;border-radius:5px;font-size:.75rem;cursor:pointer;opacity:0;transition:.3s;
+}
+pre:hover .copy-code-btn{opacity:1;}
+.copy-code-btn.copied{background:#4caf50;}
+
+/* ---------- 7. Lightbox ---------- */
+.lightbox-modal img{max-height:90vh;border-radius:10px;}
+
+/* ---------- 8. Back to Top ---------- */
+.back-to-top{
+    position:fixed;bottom:30px;left:30px;width:50px;height:50px;border-radius:50%;
+    background:linear-gradient(45deg,var(--accent),#8BC34A);color:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 10px 30px rgba(76,175,80,.3);opacity:0;visibility:hidden;transform:translateY(20px);transition:.4s;z-index:999;
+}
+.back-to-top.visible{opacity:1;visibility:visible;transform:translateY(0);}
+.back-to-top:hover{transform:translateY(-5px) scale(1.1);}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ---------- Hero ---------- -->
+<section class="hero-section">
+    <div class="hero-particles" id="particles"></div>
+    <div class="container">
+        <div class="row align-items-center min-vh-70">
+            <div class="col-lg-8" data-aos="fade-right">
+                <nav style="--bs-breadcrumb-divider:'/';" aria-label="breadcrumb">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-white-50">خانه</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'blog' %}" class="text-white-50">بلاگ</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">{{ post.title|truncatechars:30 }}</li>
+                    </ol>
+                </nav>
+                <h1 class="hero-title">
+                    <span id="typedTitle"></span>
+                </h1>
+                <p class="hero-excerpt">{{ post.excerpt }}</p>
+                <div class="meta-card mt-4">
+                    <div class="d-flex align-items-center gap-3">
+                        {% if personal_info.profile_image %}
+                        <img src="{{ personal_info.profile_image.url }}" alt="{{ personal_info.name }}" class="rounded-circle" width="60" height="60">
+                        {% endif %}
+                        <div>
+                            <div class="fw-bold">{{ personal_info.name }}</div>
+                            <small class="text-muted">{{ personal_info.title }}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-3 ms-auto">
+                        <span class="reading-badge">
+                            <i class="fas fa-book-reader me-1"></i>
+
+                        </span>
+                        <span class="text-white-50"><i class="far fa-calendar me-1"></i>{{ post.created_at|date:"Y/m/d" }}</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block" data-aos="fade-left">
+                <div class="text-center">
+                    <i class="fas fa-blog" style="font-size:10rem;opacity:.15;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ---------- Article + Sidebar ---------- -->
+<section class="py-5">
+    <div class="container">
+        <div class="row gx-5">
+            <!-- Main Content -->
+            <div class="col-lg-8">
+                <div class="article-container p-4">
+                    {% if post.image %}
+                    <div class="position-relative mb-4">
+                        <img src="{{ post.image.url }}" alt="{{ post.title }}" class="img-fluid rounded" onclick="openLightbox(this)" style="cursor:zoom-in;">
+                    </div>
+                    {% endif %}
+
+                    <!-- Share & Like -->
+                    <div class="share-like-bar">
+                        <div class="share-box">
+                            <a href="https://t.me/share/url?url={{ request.build_absolute_uri }}&text={{ post.title }}" target="_blank" class="share-btn" title="تلگرام"><i class="fab fa-telegram-plane"></i></a>
+                            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ post.title }}" target="_blank" class="share-btn" title="توییتر"><i class="fab fa-twitter"></i></a>
+                            <a href="https://www.linkedin.com/sharing/share-mini/?url={{ request.build_absolute_uri }}" target="_blank" class="share-btn" title="لینکدین"><i class="fab fa-linkedin-in"></i></a>
+                            <button class="share-btn copy-link-btn" title="کپی لینک"><i class="fas fa-link"></i></button>
+                        </div>
+                        <button class="like-btn" id="likeBtn">
+                            <i class="far fa-heart"></i>
+                            <span class="like-count">{{ post.likes.count }}</span>
+                        </button>
+                    </div>
+
+                    <!-- Article Body -->
+                    <article class="article-content">
+                        {{ post.content|safe }}
+                    </article>
+                </div>
+
+                <!-- Author Bio -->
+                {% if personal_info %}
+                <div class="card shadow-lg mt-4">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        {% if personal_info.profile_image %}<img src="{{ personal_info.profile_image.url }}" class="rounded-circle" width="80" height="80">{% endif %}
+                        <div>
+                            <h5 class="mb-1">{{ personal_info.name }}</h5>
+                            <p class="text-muted mb-2">{{ personal_info.title }}</p>
+                            <p class="small mb-0">{{ personal_info.short_bio|default:"..." }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sticky Sidebar -->
+            <div class="col-lg-4">
+                <div class="toc-sticky">
+                    <div class="toc-box mb-4">
+                        <h5 class="mb-3"><i class="fas fa-list ms-2"></i>فهرست مطالب</h5>
+                        <ul id="tocList"></ul>
+                    </div>
+
+                    <!-- Recent Posts -->
+                    <div class="card shadow-lg mb-4">
+                        <div class="card-header bg-primary text-white"><i class="fas fa-clock me-2"></i>مقالات اخیر</div>
+                        <div class="card-body">
+                            {% for rp in recent_posts|slice:":5" %}
+                            <a href="{{ rp.get_absolute_url }}" class="d-flex mb-3 text-decoration-none">
+                                {% if rp.image %}<img src="{{ rp.image.url }}" class="rounded ms-3" width="60" height="60" style="object-fit:cover;">{% endif %}
+                                <div>
+                                    <h6 class="mb-1">{{ rp.title|truncatechars:40 }}</h6>
+                                    <small class="text-muted">{{ rp.created_at|date:"Y/m/d" }}</small>
+                                </div>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade lightbox-modal" id="lightboxModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 bg-transparent">
+            <div class="modal-body text-center p-0">
+                <img src="" id="lightboxImg" class="img-fluid">
+                <button type="button" class="btn btn-light btn-lg position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Back to Top -->
+<a href="#" id="backToTop" class="back-to-top"><i class="fas fa-arrow-up"></i></a>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+<script>
+/* ---------- Particles ---------- */
+const particlesContainer=document.getElementById('particles');
+for(let i=0;i<30;i++){
+    const p=document.createElement('div');p.className='particle';
+    p.style.left=Math.random()*100+'%';
+    p.style.animationDelay=Math.random()*20+'s';
+    p.style.animationDuration=(15+Math.random()*10)+'s';
+    particlesContainer.appendChild(p);
+}
+
+/* ---------- Typed Title ---------- */
+new Typed('#typedTitle',{
+    strings:[`{{ post.title }}`,`📝 {{ post.title }}`,`✨ {{ post.title }}`],
+    typeSpeed:90,
+    backSpeed:40,
+    loop:true,
+    showCursor:false
+});
+
+/* ---------- TOC Generator ---------- */
+const headings=document.querySelectorAll('.article-content h2,.article-content h3');
+const tocList=document.getElementById('tocList');
+headings.forEach((h,i)=>{
+    if(!h.id) h.id='heading-'+i;
+    const li=document.createElement('li');
+    li.innerHTML=`<a href="#${h.id}" class="${h.tagName==='H3'?'ps-3':''}">${h.textContent}</a>`;
+    tocList.appendChild(li);
+});
+tocList.addEventListener('click',e=>{
+    if(e.target.tagName==='A'){
+        e.preventDefault();
+        document.querySelector(e.target.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+    }
+});
+
+/* ---------- Scroll Spy ---------- */
+const tocLinks=document.querySelectorAll('#tocList a');
+const observer=new IntersectionObserver(entries=>{
+    entries.forEach(ent=>{
+        const link=document.querySelector(`#tocList a[href="#${ent.target.id}"]`);
+        if(ent.isIntersecting){tocLinks.forEach(l=>l.classList.remove('active'));link?.classList.add('active');}
+    });
+},{threshold:.5});
+headings.forEach(h=>observer.observe(h));
+
+/* ---------- Code Copy ---------- */
+document.querySelectorAll('pre').forEach(pre=>{
+    const btn=document.createElement('button');btn.className='copy-code-btn';btn.innerHTML='<i class="fas fa-copy"></i>';
+    btn.addEventListener('click',()=>{
+        navigator.clipboard.writeText(pre.querySelector('code').textContent);
+        btn.innerHTML='<i class="fas fa-check"></i>';btn.classList.add('copied');
+        setTimeout(()=>{btn.innerHTML='<i class="fas fa-copy"></i>';btn.classList.remove('copied');},2000);
+    });
+    pre.appendChild(btn);
+});
+
+/* ---------- Like Button (Ajax) ---------- */
+const likeBtn=document.getElementById('likeBtn');
+const likeIcon=likeBtn.querySelector('i');
+const likeCount=likeBtn.querySelector('.like-count');
+let liked=localStorage.getItem('liked_{{ post.id }}')==='true';
+if(liked){likeBtn.classList.add('liked');likeIcon.classList.remove('far');likeIcon.classList.add('fas');}
+likeBtn.addEventListener('click',()=>{
+    liked=!liked;
+    fetch("#",{method:'POST',headers:{'X-CSRFToken':'{{ csrf_token }}'}})
+    .then(r=>r.json()).then(d=>{
+        likeCount.textContent=d.count;
+        likeBtn.classList.toggle('liked',liked);
+        likeIcon.classList.toggle('fas',liked);likeIcon.classList.toggle('far',!liked);
+        likeBtn.classList.add('animate');
+        setTimeout(()=>likeBtn.classList.remove('animate'),400);
+        localStorage.setItem('liked_{{ post.id }}',liked);
+    });
+});
+
+/* ---------- Copy Article Link ---------- */
+document.querySelector('.copy-link-btn').addEventListener('click',function(){
+    navigator.clipboard.writeText(window.location.href);
+    this.innerHTML='<i class="fas fa-check"></i>';
+    setTimeout(()=>this.innerHTML='<i class="fas fa-link"></i>',2000);
+});
+
+/* ---------- Lightbox ---------- */
+function openLightbox(img){
+    document.getElementById('lightboxImg').src=img.src;
+    new bootstrap.Modal(document.getElementById('lightboxModal')).show();
+}
+
+/* ---------- Back to Top ---------- */
+window.addEventListener('scroll',()=>{
+    document.getElementById('backToTop').classList.toggle('visible',window.scrollY>400);
+});
+document.getElementById('backToTop').addEventListener('click',e=>{
+    e.preventDefault();window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- Reading Progress Bar ---------- */
+const progressBar=document.createElement('div');
+progressBar.className='position-fixed top-0 start-0 w-100';progressBar.style.height='4px';
+progressBar.style.background='linear-gradient(90deg,var(--accent),#8BC34A)';progressBar.style.zIndex='9999';
+progressBar.style.transformOrigin='left';progressBar.style.transform='scaleX(0)';
+document.body.appendChild(progressBar);
+window.addEventListener('scroll',()=>{
+    const h=document.documentElement,b=document.body,st='scrollTop',sh='scrollHeight';
+    const percent=(h[st]||b[st])/((h[sh]||b[sh])-h.clientHeight);
+    progressBar.style.transform=`scaleX(${percent})`;
+});
+
+/* ---------- Syntax Highlight ---------- */
+hljs.highlightAll();
+
+/* ---------- Skeleton Loading ---------- */
+window.addEventListener('load',()=>document.body.classList.add('loaded'));
+</script>
+{% endblock %}

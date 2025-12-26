@@ -1,0 +1,1344 @@
+<!-- templates/portfolio/project_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✨ {{ project.title }} | پورتفولیوی حرفه‌ای{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* === PROJECT HERO SECTION === */
+    .project-hero {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #141e30 0%, #243b55 100%);
+        padding-top: 120px;
+        padding-bottom: 80px;
+    }
+
+    .project-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 20% 30%, rgba(102, 126, 234, 0.2) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(118, 75, 162, 0.2) 0%, transparent 50%);
+        animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 0.6; }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+    }
+
+    .project-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .breadcrumb-item {
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .breadcrumb-item:hover {
+        color: white;
+        transform: translateX(-5px);
+    }
+
+    .breadcrumb-separator {
+        color: rgba(255, 255, 255, 0.3);
+        margin: 0 0.5rem;
+    }
+
+    .project-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        position: relative;
+        display: inline-block;
+    }
+
+    .project-title::after {
+        content: '🚀';
+        position: absolute;
+        top: -20px;
+        right: -40px;
+        font-size: 2.5rem;
+        animation: rocketFloat 3s ease-in-out infinite;
+    }
+
+    @keyframes rocketFloat {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(10deg); }
+    }
+
+    .project-subtitle {
+        font-size: 1.5rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 2rem;
+        max-width: 800px;
+        line-height: 1.6;
+    }
+
+    .project-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 0.8rem 1.5rem;
+        border-radius: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .meta-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-3px);
+    }
+
+    .meta-icon {
+        font-size: 1.2rem;
+        color: #667eea;
+    }
+
+    .meta-text {
+        font-weight: 500;
+    }
+
+    .featured-badge {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        animation: pulseBadge 2s infinite;
+    }
+
+    @keyframes pulseBadge {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    /* === PROJECT CONTENT SECTION === */
+    .project-content-section {
+        padding: 6rem 0;
+        background: white;
+        position: relative;
+    }
+
+    .project-main-image {
+        width: 100%;
+        border-radius: 20px;
+        margin-bottom: 3rem;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: zoom-in;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .project-main-image:hover {
+        transform: scale(1.02);
+    }
+
+    .project-main-image img {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 20px;
+        transition: transform 0.6s ease;
+    }
+
+    .project-main-image:hover img {
+        transform: scale(1.05);
+    }
+
+    .project-description {
+        font-size: 1.2rem;
+        line-height: 1.9;
+        color: #333;
+        margin-bottom: 3rem;
+        position: relative;
+    }
+
+    .project-description h2,
+    .project-description h3 {
+        color: #141e30;
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        position: relative;
+        padding-right: 1.5rem;
+    }
+
+    .project-description h2::before,
+    .project-description h3::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 8px;
+        height: 8px;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        border-radius: 50%;
+    }
+
+    .project-description p {
+        margin-bottom: 1.5rem;
+    }
+
+    .project-description ul,
+    .project-description ol {
+        padding-right: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .project-description li {
+        margin-bottom: 0.8rem;
+        position: relative;
+        padding-right: 1.5rem;
+    }
+
+    .project-description li::before {
+        content: '▸';
+        position: absolute;
+        right: 0;
+        color: #667eea;
+        font-weight: bold;
+    }
+
+    /* === TECH STACK SECTION === */
+    .tech-stack-section {
+        padding: 4rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .tech-stack-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 2.5rem;
+        text-align: center;
+        margin-bottom: 3rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        position: relative;
+    }
+
+    .tech-stack-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 80px;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+
+    .tech-stack-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 2rem;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .tech-item {
+        background: white;
+        border-radius: 15px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .tech-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transform: scaleX(0);
+        transition: transform 0.6s ease;
+        transform-origin: left;
+    }
+
+    .tech-item:hover::before {
+        transform: scaleX(1);
+    }
+
+    .tech-item:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .tech-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .tech-name {
+        font-weight: bold;
+        color: #333;
+        font-size: 1.1rem;
+    }
+
+    /* === PROJECT LINKS SECTION === */
+    .project-links-section {
+        padding: 4rem 0;
+        background: white;
+    }
+
+    .links-container {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .project-link-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .project-link-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        z-index: -1;
+    }
+
+    .project-link-card:hover::before {
+        opacity: 1;
+    }
+
+    .project-link-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+
+    .project-link-card:hover .link-icon,
+    .project-link-card:hover .link-title,
+    .project-link-card:hover .link-description {
+        color: white;
+    }
+
+    .link-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        color: #667eea;
+        transition: all 0.4s ease;
+    }
+
+    .link-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #333;
+        transition: all 0.4s ease;
+    }
+
+    .link-description {
+        color: #666;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+        transition: all 0.4s ease;
+    }
+
+    .link-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 0.8rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        position: relative;
+        z-index: 2;
+        border: 2px solid transparent;
+    }
+
+    .project-link-card:hover .link-button {
+        background: white;
+        color: #667eea;
+    }
+
+    .link-button:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    /* === RELATED PROJECTS SECTION === */
+    .related-projects-section {
+        padding: 6rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .section-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        position: relative;
+        display: inline-block;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+
+    .section-subtitle {
+        color: #666;
+        font-size: 1.2rem;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .related-projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2.5rem;
+    }
+
+    .related-project-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .related-project-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .related-project-image {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .related-project-card:hover .related-project-image {
+        transform: scale(1.1);
+    }
+
+    .related-project-content {
+        padding: 2rem;
+        position: relative;
+        background: white;
+    }
+
+    .related-project-category {
+        position: absolute;
+        top: -15px;
+        right: 2rem;
+        background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+    }
+
+    .related-project-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #333;
+        line-height: 1.4;
+    }
+
+    .related-project-description {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        font-size: 0.95rem;
+    }
+
+    .related-project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #667eea;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .related-project-link:hover {
+        gap: 1rem;
+        color: #764ba2;
+    }
+
+    /* === NAVIGATION SECTION === */
+    .project-navigation {
+        padding: 4rem 0;
+        background: white;
+    }
+
+    .nav-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .nav-button {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        background: white;
+        padding: 1.2rem 2rem;
+        border-radius: 15px;
+        text-decoration: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .nav-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        opacity: 0;
+        transition: opacity 0.6s ease;
+        z-index: -1;
+    }
+
+    .nav-button:hover::before {
+        opacity: 1;
+    }
+
+    .nav-button:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        color: white;
+    }
+
+    .nav-button:hover .nav-icon,
+    .nav-button:hover .nav-text,
+    .nav-button:hover .nav-label {
+        color: white;
+    }
+
+    .nav-button-next {
+        text-align: right;
+        flex-direction: row-reverse;
+    }
+
+    .nav-icon {
+        font-size: 1.5rem;
+        color: #667eea;
+        transition: all 0.4s ease;
+    }
+
+    .nav-content {
+        flex: 1;
+    }
+
+    .nav-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.3rem;
+        transition: all 0.4s ease;
+    }
+
+    .nav-text {
+        font-weight: bold;
+        color: #333;
+        font-size: 1.1rem;
+        transition: all 0.4s ease;
+    }
+
+    .nav-all-projects {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .nav-all-projects:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+
+    /* === RESPONSIVE DESIGN === */
+    @media (max-width: 768px) {
+        .project-title {
+            font-size: 2.5rem;
+        }
+
+        .project-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .project-meta {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .project-main-image img {
+            height: 300px;
+        }
+
+        .tech-stack-grid {
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .tech-item {
+            padding: 1.5rem 1rem;
+        }
+
+        .nav-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .nav-button {
+            min-width: auto;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+        }
+
+        .related-projects-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* === FLOATING ELEMENTS === */
+    .floating-tech {
+        position: absolute;
+        font-size: 2rem;
+        opacity: 0.1;
+        z-index: 1;
+        pointer-events: none;
+        animation: floatTech 20s linear infinite;
+    }
+
+    @keyframes floatTech {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(-1000px) rotate(720deg); }
+    }
+
+    .floating-tech:nth-child(1) { top: 10%; right: 10%; animation-delay: 0s; }
+    .floating-tech:nth-child(2) { top: 20%; left: 15%; animation-delay: 2s; }
+    .floating-tech:nth-child(3) { bottom: 30%; right: 20%; animation-delay: 4s; }
+    .floating-tech:nth-child(4) { bottom: 40%; left: 25%; animation-delay: 6s; }
+    .floating-tech:nth-child(5) { top: 50%; right: 30%; animation-delay: 8s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Project Hero Section -->
+<section class="project-hero">
+    <!-- Floating Tech Icons -->
+    <div class="floating-tech">💻</div>
+    <div class="floating-tech">🚀</div>
+    <div class="floating-tech">⚡</div>
+    <div class="floating-tech">🎨</div>
+    <div class="floating-tech">🔧</div>
+
+    <div class="container">
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1000">
+            <!-- Breadcrumb -->
+            <nav class="project-breadcrumb">
+                <a href="{% url 'home' %}" class="breadcrumb-item">
+                    <i class="fas fa-home"></i>
+                    خانه
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="{% url 'portfolio' %}" class="breadcrumb-item">
+                    <i class="fas fa-briefcase"></i>
+                    نمونه کارها
+                </a>
+                <span class="breadcrumb-separator">/</span>
+                <span class="breadcrumb-item active">
+                    <i class="fas fa-folder-open"></i>
+                    {{ project.title }}
+                </span>
+            </nav>
+
+            <!-- Project Title -->
+            <h1 class="project-title">
+                {{ project.title }}
+            </h1>
+
+            <!-- Project Subtitle -->
+            <p class="project-subtitle">
+                {{ project.short_description }}
+            </p>
+
+            <!-- Project Meta -->
+            <div class="project-meta">
+                <div class="meta-item" data-aos="fade-right" data-aos-delay="200">
+                    <i class="fas fa-layer-group meta-icon"></i>
+                    <span class="meta-text">{{ project.category.name }}</span>
+                </div>
+
+                <div class="meta-item" data-aos="fade-right" data-aos-delay="300">
+                    <i class="fas fa-calendar-alt meta-icon"></i>
+                    <span class="meta-text">{{ project.created_at|date:"Y/m/d" }}</span>
+                </div>
+
+                {% if project.featured %}
+                <div class="meta-item" data-aos="fade-right" data-aos-delay="400">
+                    <span class="featured-badge">
+                        <i class="fas fa-star"></i>
+                        پروژه ویژه
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Project Content Section -->
+<section class="project-content-section">
+    <div class="container">
+        <div class="row">
+            <!-- Main Content -->
+            <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+                <!-- Main Project Image -->
+                {% if project.image %}
+                <div class="project-main-image" id="mainProjectImage">
+                    <img src="{{ project.image.url }}"
+                         alt="{{ project.title }}"
+                         class="img-fluid"
+                         onclick="openLightbox(this)">
+                </div>
+                {% endif %}
+
+                <!-- Project Description -->
+                <div class="project-description">
+                    {{ project.description|safe }}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4" data-aos="fade-left" data-aos-delay="400">
+                <!-- Technology Stack -->
+                <div class="card border-0 shadow-lg mb-4">
+                    <div class="card-header bg-primary text-white py-3">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-cogs me-2"></i>
+                            تکنولوژی‌های استفاده شده
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="tech-tags">
+                            {% for tech in project.technologies.split %}
+                            <span class="badge bg-light text-dark border mb-2 me-2 p-2">
+                                <i class="fas fa-code me-1 text-primary"></i>
+                                {{ tech }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project Details -->
+                <div class="card border-0 shadow-lg mb-4">
+                    <div class="card-header bg-info text-white py-3">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-info-circle me-2"></i>
+                            جزئیات پروژه
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3">
+                                <strong>دسته‌بندی:</strong>
+                                <span class="text-muted ms-2">{{ project.category.name }}</span>
+                            </li>
+                            <li class="mb-3">
+                                <strong>تاریخ ایجاد:</strong>
+                                <span class="text-muted ms-2">{{ project.created_at|date:"Y/m/d" }}</span>
+                            </li>
+                            <li class="mb-3">
+                                <strong>وضعیت:</strong>
+                                <span class="badge {% if project.featured %}bg-warning text-dark{% else %}bg-secondary{% endif %} ms-2">
+                                    {% if project.featured %}
+                                        ویژه
+                                    {% else %}
+                                        معمولی
+                                    {% endif %}
+                                </span>
+                            </li>
+                            <li class="mb-3">
+                                <strong>ترتیب نمایش:</strong>
+                                <span class="text-muted ms-2">{{ project.order }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Share Project -->
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-success text-white py-3">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-share-alt me-2"></i>
+                            اشتراک گذاری
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="share-buttons d-flex gap-2 justify-content-center">
+                            <a href="#" class="btn btn-outline-primary btn-sm share-btn" data-platform="telegram">
+                                <i class="fab fa-telegram"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-info btn-sm share-btn" data-platform="twitter">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm share-btn" data-platform="linkedin">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-success btn-sm share-btn" data-platform="whatsapp">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <button class="btn btn-outline-secondary btn-sm copy-link-btn">
+                                <i class="fas fa-link"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tech Stack Section -->
+<section class="tech-stack-section">
+    <div class="container">
+        <h2 class="tech-stack-title" data-aos="fade-up">
+            تکنولوژی‌های به کار رفته
+        </h2>
+
+        <div class="tech-stack-grid">
+            {% for tech in project.technologies.split %}
+            <div class="tech-item" data-aos="zoom-in" data-aos-delay="{% widthratio forloop.counter0 1 100 %}">
+                <div class="tech-icon">
+                    {% if 'python' in tech|lower %}
+                    <i class="fab fa-python"></i>
+                    {% elif 'django' in tech|lower %}
+                    <i class="fab fa-python"></i>
+                    {% elif 'js' in tech|lower or 'javascript' in tech|lower %}
+                    <i class="fab fa-js"></i>
+                    {% elif 'react' in tech|lower %}
+                    <i class="fab fa-react"></i>
+                    {% elif 'vue' in tech|lower %}
+                    <i class="fab fa-vuejs"></i>
+                    {% elif 'bootstrap' in tech|lower %}
+                    <i class="fab fa-bootstrap"></i>
+                    {% elif 'html' in tech|lower %}
+                    <i class="fab fa-html5"></i>
+                    {% elif 'css' in tech|lower %}
+                    <i class="fab fa-css3-alt"></i>
+                    {% elif 'git' in tech|lower %}
+                    <i class="fab fa-git-alt"></i>
+                    {% elif 'docker' in tech|lower %}
+                    <i class="fab fa-docker"></i>
+                    {% elif 'aws' in tech|lower %}
+                    <i class="fab fa-aws"></i>
+                    {% elif 'linux' in tech|lower %}
+                    <i class="fab fa-linux"></i>
+                    {% elif 'database' in tech|lower or 'sql' in tech|lower %}
+                    <i class="fas fa-database"></i>
+                    {% elif 'api' in tech|lower %}
+                    <i class="fas fa-code"></i>
+                    {% else %}
+                    <i class="fas fa-code"></i>
+                    {% endif %}
+                </div>
+                <div class="tech-name">{{ tech }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Project Links Section -->
+<section class="project-links-section">
+    <div class="container">
+        <div class="links-container">
+            {% if project.project_url %}
+            <div class="project-link-card" data-aos="fade-right">
+                <div class="link-icon">
+                    <i class="fas fa-external-link-alt"></i>
+                </div>
+                <h3 class="link-title">مشاهده پروژه</h3>
+                <p class="link-description">
+                    پروژه به صورت زنده در سرور اصلی اجرا می‌شود.
+                </p>
+                <a href="{{ project.project_url }}"
+                   target="_blank"
+                   class="link-button">
+                    <i class="fas fa-external-link-alt me-2"></i>
+                    مشاهده آنلاین
+                </a>
+            </div>
+            {% endif %}
+
+            {% if project.github_url %}
+            <div class="project-link-card" data-aos="fade-left">
+                <div class="link-icon">
+                    <i class="fab fa-github"></i>
+                </div>
+                <h3 class="link-title">کد منبع</h3>
+                <p class="link-description">
+                    کد کامل پروژه در مخزن گیت‌هاب قابل مشاهده است.
+                </p>
+                <a href="{{ project.github_url }}"
+                   target="_blank"
+                   class="link-button">
+                    <i class="fab fa-github me-2"></i>
+                    مشاهده کد
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Related Projects Section -->
+{% if related_projects %}
+<section class="related-projects-section">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <h2 class="section-title">پروژه‌های مرتبط</h2>
+            <p class="section-subtitle">
+                پروژه‌های مشابه که ممکن است برای شما جذاب باشند
+            </p>
+        </div>
+
+        <div class="related-projects-grid">
+            {% for related_project in related_projects %}
+            <div class="related-project-card" data-aos="zoom-in" data-aos-delay="{% widthratio forloop.counter0 1 200 %}">
+                {% if related_project.image %}
+                <img src="{{ related_project.image.url }}"
+                     alt="{{ related_project.title }}"
+                     class="related-project-image">
+                {% else %}
+                <div class="related-project-image d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; font-size: 2rem;">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                {% endif %}
+
+                <div class="related-project-content">
+                    <div class="related-project-category">
+                        {{ related_project.category.name }}
+                    </div>
+
+                    <h3 class="related-project-title">{{ related_project.title }}</h3>
+                    <p class="related-project-description">
+                        {{ related_project.short_description|truncatewords:20 }}
+                    </p>
+
+                    <a href="{{ related_project.get_absolute_url }}" class="related-project-link">
+                        مشاهده جزئیات
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Navigation Section -->
+<section class="project-navigation">
+    <div class="container">
+        <div class="nav-container">
+            <a href="{% url 'portfolio' %}" class="nav-button nav-button-prev">
+                <i class="fas fa-arrow-right nav-icon"></i>
+                <div class="nav-content">
+                    <div class="nav-label">پروژه قبلی</div>
+                    <div class="nav-text">بازگشت به نمونه کارها</div>
+                </div>
+            </a>
+
+            <a href="{% url 'contact' %}" class="nav-all-projects">
+                <i class="fas fa-paper-plane me-2"></i>
+                شروع پروژه جدید
+            </a>
+
+            {% if personal_info %}
+            <a href="{% url 'contact' %}" class="nav-button nav-button-next">
+                <i class="fas fa-arrow-left nav-icon"></i>
+                <div class="nav-content">
+                    <div class="nav-label">گام بعدی</div>
+                    <div class="nav-text">همکاری با {{ personal_info.name }}</div>
+                </div>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="imageLightbox" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 bg-transparent">
+            <div class="modal-body p-0 text-center">
+                <img src="" alt="" class="img-fluid rounded" id="lightboxImage">
+                <button type="button" class="btn btn-light btn-lg position-absolute top-0 end-0 m-3"
+                        data-bs-dismiss="modal" style="z-index: 1060;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Wait for page to load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100
+        });
+
+        // Lightbox functionality
+        function openLightbox(imgElement) {
+            const lightbox = new bootstrap.Modal(document.getElementById('imageLightbox'));
+            const lightboxImage = document.getElementById('lightboxImage');
+
+            lightboxImage.src = imgElement.src;
+            lightboxImage.alt = imgElement.alt;
+
+            lightbox.show();
+        }
+
+        // Share buttons functionality
+        document.querySelectorAll('.share-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const platform = this.dataset.platform;
+                const url = window.location.href;
+                const title = document.title;
+                const text = 'پروژه ' + document.querySelector('.project-title').textContent;
+
+                let shareUrl = '';
+                switch(platform) {
+                    case 'telegram':
+                        shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+                        break;
+                    case 'twitter':
+                        shareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+                        break;
+                    case 'linkedin':
+                        shareUrl = `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`;
+                        break;
+                    case 'whatsapp':
+                        shareUrl = `https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`;
+                        break;
+                }
+
+                if (shareUrl) {
+                    window.open(shareUrl, '_blank', 'width=600,height=400');
+                }
+            });
+        });
+
+        // Copy link functionality
+        const copyLinkBtn = document.querySelector('.copy-link-btn');
+        if (copyLinkBtn) {
+            copyLinkBtn.addEventListener('click', function() {
+                const url = window.location.href;
+                navigator.clipboard.writeText(url).then(() => {
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check"></i>';
+                    this.classList.remove('btn-outline-secondary');
+                    this.classList.add('btn-outline-success');
+
+                    // Show success message
+                    showToast('لینک کپی شد!', 'success');
+
+                    setTimeout(() => {
+                        this.innerHTML = originalHTML;
+                        this.classList.remove('btn-outline-success');
+                        this.classList.add('btn-outline-secondary');
+                    }, 2000);
+                });
+            });
+        }
+
+        // Toast notification function
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast align-items-center text-white bg-${type} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+                        ${message}
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+
+            document.body.appendChild(toast);
+
+            const bsToast = new bootstrap.Toast(toast);
+            bsToast.show();
+
+            toast.addEventListener('hidden.bs.toast', () => {
+                toast.remove();
+            });
+        }
+
+        // Animate tech items on hover
+        document.querySelectorAll('.tech-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-15px) scale(1.05)';
+            });
+
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0) scale(1)';
+            });
+        });
+
+        // Parallax effect for hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const heroSection = document.querySelector('.project-hero');
+            if (heroSection) {
+                heroSection.style.backgroundPositionY = scrolled * 0.5 + 'px';
+            }
+        });
+
+        // Add scroll reveal animation to tech items
+        const techItems = document.querySelectorAll('.tech-item');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }, index * 100);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        techItems.forEach(item => {
+            item.style.opacity = '0';
+            item.style.transform = 'translateY(20px)';
+            item.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            observer.observe(item);
+        });
+
+        // Add confetti effect when page loads
+        setTimeout(() => {
+            createConfetti();
+        }, 1000);
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#4CAF50', '#ff6b6b', '#FFD700'];
+            for (let i = 0; i < 20; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 10px;
+                    height: 10px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: 50%;
+                    top: -10px;
+                    left: ${Math.random() * 100}vw;
+                    z-index: 99999;
+                    pointer-events: none;
+                `;
+
+                document.body.appendChild(confetti);
+
+                const animation = confetti.animate([
+                    {
+                        transform: `translateY(0) rotate(0deg)`,
+                        opacity: 1
+                    },
+                    {
+                        transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: Math.random() * 2000 + 1000,
+                    easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Add typing effect to project title
+        const projectTitle = document.querySelector('.project-title');
+        if (projectTitle && typeof Typed !== 'undefined') {
+            const originalText = projectTitle.textContent;
+            projectTitle.textContent = '';
+
+            new Typed(projectTitle, {
+                strings: [originalText, '✨ ' + originalText, '🚀 ' + originalText],
+                typeSpeed: 100,
+                backSpeed: 50,
+                loop: true,
+                showCursor: false,
+                cursorChar: '|'
+            });
+        }
+
+        // Add hover effect to related projects
+        const relatedProjectCards = document.querySelectorAll('.related-project-card');
+        relatedProjectCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.zIndex = '10';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.zIndex = '1';
+            });
+        });
+
+        // Add sound effect to navigation buttons
+        const navButtons = document.querySelectorAll('.nav-button, .nav-all-projects');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', function() {
+                playClickSound();
+            });
+        });
+
+        function playClickSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 659.25; // E5
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+    });
+</script>
+{% endblock %}

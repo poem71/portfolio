@@ -1,0 +1,116 @@
+<!-- templates/portfolio/portfolio.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}نمونه کارها - {{ personal_info.name }}{% endblock %}
+
+{% block content %}
+<!-- Portfolio Hero -->
+<section class="py-5 bg-success text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">نمونه کارها</h1>
+                <p class="lead">مجموعه‌ای از پروژه‌ها و دستاوردهای من</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Portfolio Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex flex-wrap justify-content-center gap-2">
+                    <a href="{% url 'portfolio' %}"
+                       class="btn {% if not selected_category %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        همه پروژه‌ها
+                    </a>
+                    {% for category in categories %}
+                    <a href="{% url 'portfolio' %}?category={{ category.slug }}"
+                       class="btn {% if selected_category == category.slug %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Projects Grid -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            {% for project in projects %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card project-card h-100">
+                    {% if project.image %}
+                    <img src="{{ project.image.url }}"
+                         class="card-img-top"
+                         alt="{{ project.title }}"
+                         style="height: 250px; object-fit: cover;">
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold">{{ project.title }}</h5>
+                            {% if project.featured %}
+                            <span class="badge bg-warning text-dark">ویژه</span>
+                            {% endif %}
+                        </div>
+
+                        <p class="card-text">{{ project.short_description }}</p>
+
+                        <div class="mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-tags me-1"></i>
+                                {{ project.technologies }}
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <span class="badge bg-secondary">{{ project.category.name }}</span>
+                        </div>
+                    </div>
+
+                    <div class="card-footer bg-transparent d-flex justify-content-between">
+                        <a href="{{ project.get_absolute_url }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>مشاهده
+                        </a>
+                        <div>
+                            {% if project.project_url %}
+                            <a href="{{ project.project_url }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                <i class="fas fa-external-link-alt"></i>
+                            </a>
+                            {% endif %}
+                            {% if project.github_url %}
+                            <a href="{{ project.github_url }}" class="btn btn-outline-dark btn-sm" target="_blank">
+                                <i class="fab fa-github"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">پروژه‌ای یافت نشد</h4>
+                <p class="text-muted">هیچ پروژه‌ای در این دسته‌بندی وجود ندارد.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="py-5 bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-4">ایده‌ای دارید؟</h2>
+        <p class="lead mb-4">بیایید با هم پروژه بعدی شما را بسازیم</p>
+        <a href="{% url 'contact' %}" class="btn btn-light btn-lg">شروع پروژه</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,315 @@
+<!-- templates/users/activities.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}فعالیت‌های من - {{ personal_info.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar Menu -->
+        <div class="col-lg-3 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-3">
+                    <div class="text-center mb-4">
+                        {% if user.profile_image %}
+                        <img src="{{ user.profile_image.url }}"
+                             alt="{{ user.get_full_name }}"
+                             class="rounded-circle img-fluid border"
+                             style="width: 100px; height: 100px; object-fit: cover;">
+                        {% else %}
+                        <div class="bg-light rounded-circle d-flex align-items-center justify-content-center mx-auto"
+                             style="width: 100px; height: 100px;">
+                            <i class="fas fa-user fa-2x text-muted"></i>
+                        </div>
+                        {% endif %}
+
+                        <h5 class="mt-3 mb-1">{{ user.get_full_name|default:user.username }}</h5>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+
+                    <div class="list-group list-group-flush">
+                        <a href="{% url 'users:profile' %}"
+                           class="list-group-item list-group-item-action">
+                            <i class="fas fa-user-circle me-2"></i>
+                            پروفایل من
+                        </a>
+                        <a href="{% url 'users:password_change' %}"
+                           class="list-group-item list-group-item-action">
+                            <i class="fas fa-key me-2"></i>
+                            تغییر رمز عبور
+                        </a>
+                        <a href="{% url 'users:activities' %}"
+                           class="list-group-item list-group-item-action active">
+                            <i class="fas fa-history me-2"></i>
+                            فعالیت‌های من
+                        </a>
+                        <a href="{% url 'home' %}"
+                           class="list-group-item list-group-item-action">
+                            <i class="fas fa-home me-2"></i>
+                            بازگشت به سایت
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            تاریخچه فعالیت‌ها
+                        </h3>
+                        <span class="badge bg-light text-dark">
+                            {{ activities|length }} فعالیت
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if activities %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th width="150">تاریخ و زمان</th>
+                                    <th>نوع فعالیت</th>
+                                    <th>توضیحات</th>
+                                    <th width="120">IP</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for activity in activities %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <small class="text-muted">
+                                                {{ activity.created_at|date:"Y/m/d" }}
+                                            </small>
+                                            <small class="text-muted">
+                                                {{ activity.created_at|date:"H:i" }}
+                                            </small>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if activity.activity_type == 'LOGIN' %}
+                                            <span class="badge bg-success me-2">
+                                                <i class="fas fa-sign-in-alt"></i>
+                                            </span>
+                                            <span>ورود</span>
+                                            {% elif activity.activity_type == 'LOGOUT' %}
+                                            <span class="badge bg-warning me-2">
+                                                <i class="fas fa-sign-out-alt"></i>
+                                            </span>
+                                            <span>خروج</span>
+                                            {% elif activity.activity_type == 'REGISTER' %}
+                                            <span class="badge bg-info me-2">
+                                                <i class="fas fa-user-plus"></i>
+                                            </span>
+                                            <span>ثبت‌نام</span>
+                                            {% elif activity.activity_type == 'PROFILE_UPDATE' %}
+                                            <span class="badge bg-primary me-2">
+                                                <i class="fas fa-user-edit"></i>
+                                            </span>
+                                            <span>ویرایش پروفایل</span>
+                                            {% elif activity.activity_type == 'PASSWORD_CHANGE' %}
+                                            <span class="badge bg-danger me-2">
+                                                <i class="fas fa-key"></i>
+                                            </span>
+                                            <span>تغییر رمز</span>
+                                            {% else %}
+                                            <span class="badge bg-secondary me-2">
+                                                <i class="fas fa-info-circle"></i>
+                                            </span>
+                                            <span>{{ activity.activity_type }}</span>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>{{ activity.description }}</td>
+                                    <td>
+                                        <code class="text-muted">{{ activity.ip_address|default:"-" }}</code>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- آمار فعالیت‌ها -->
+                    <div class="p-4 border-top">
+                        <h5 class="mb-3">
+                            <i class="fas fa-chart-bar me-2 text-primary"></i>
+                            آمار فعالیت‌ها
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="display-6 fw-bold text-primary">
+                                        {{ activities|length }}
+                                    </div>
+                                    <small class="text-muted">کل فعالیت‌ها</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="display-6 fw-bold text-success">
+                                        {{ activities|length|default:0 }}
+                                    </div>
+                                    <small class="text-muted">ورود موفق</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="display-6 fw-bold text-warning">
+                                        0
+                                    </div>
+                                    <small class="text-muted">آخرین ورود</small>
+                                </div>
+                            </div>
+                            <div class="col-md-3 col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="display-6 fw-bold text-info">
+                                        0
+                                    </div>
+                                    <small class="text-muted">فعالیت امروز</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-history fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">هیچ فعالیتی ثبت نشده است</h4>
+                        <p class="text-muted mb-0">هنوز هیچ فعالیتی از شما ثبت نشده است.</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer -->
+                {% if activities %}
+                <div class="card-footer bg-white border-top py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            نمایش آخرین {{ activities|length }} فعالیت
+                        </small>
+                        <div>
+                            <button class="btn btn-outline-primary btn-sm me-2" onclick="window.print()">
+                                <i class="fas fa-print me-1"></i>
+                                چاپ
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm" id="clearActivities">
+                                <i class="fas fa-trash-alt me-1"></i>
+                                پاک کردن تاریخچه
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- نکات امنیتی -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-shield-alt me-2 text-success"></i>
+                        نکات امنیتی
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="mb-3 mb-md-0">
+                                <li class="mb-2">به فعالیت‌های غیرعادی حساب خود توجه کنید</li>
+                                <li class="mb-2">در صورت مشاهده ورود غیرمجاز، رمز عبور خود را تغییر دهید</li>
+                                <li>از حساب خود در دستگاه‌های عمومی خارج شوید</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="mb-0">
+                                <li class="mb-2">آدرس IP خود را بررسی کنید</li>
+                                <li class="mb-2">از رمز عبور قوی استفاده کنید</li>
+                                <li>هرگز رمز عبور خود را با کسی به اشتراک نگذارید</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // پاک کردن تاریخچه
+    const clearBtn = document.getElementById('clearActivities');
+    if (clearBtn) {
+        clearBtn.addEventListener('click', function() {
+            if (confirm('آیا مطمئن هستید که می‌خواهید تاریخچه فعالیت‌ها را پاک کنید؟ این عمل غیرقابل بازگشت است.')) {
+                // در آینده می‌توانید اینجا Ajax call اضافه کنید
+                alert('این قابلیت در آینده اضافه خواهد شد.');
+            }
+        });
+    }
+
+    // فیلتر فعالیت‌ها
+    const filterButtons = document.createElement('div');
+    filterButtons.className = 'btn-group mb-3';
+    filterButtons.innerHTML = `
+        <button class="btn btn-outline-primary btn-sm active" data-filter="all">همه</button>
+        <button class="btn btn-outline-success btn-sm" data-filter="LOGIN">ورود</button>
+        <button class="btn btn-outline-warning btn-sm" data-filter="LOGOUT">خروج</button>
+        <button class="btn btn-outline-info btn-sm" data-filter="REGISTER">ثبت‌نام</button>
+        <button class="btn btn-outline-secondary btn-sm" data-filter="other">سایر</button>
+    `;
+
+    // اضافه کردن فیلتر به صفحه
+    const cardHeader = document.querySelector('.card-header');
+    if (cardHeader) {
+        cardHeader.appendChild(filterButtons);
+    }
+
+    // فیلتر کردن ردیف‌های جدول
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            // حذف کلاس active از همه دکمه‌ها
+            document.querySelectorAll('[data-filter]').forEach(b => {
+                b.classList.remove('active');
+            });
+
+            // اضافه کردن کلاس active به دکمه کلیک شده
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+            const rows = document.querySelectorAll('tbody tr');
+
+            rows.forEach(row => {
+                const activityType = row.querySelector('td:nth-child(2)').textContent.trim();
+                let show = false;
+
+                if (filter === 'all') {
+                    show = true;
+                } else if (filter === 'LOGIN' && activityType.includes('ورود')) {
+                    show = true;
+                } else if (filter === 'LOGOUT' && activityType.includes('خروج')) {
+                    show = true;
+                } else if (filter === 'REGISTER' && activityType.includes('ثبت‌نام')) {
+                    show = true;
+                } else if (filter === 'other' &&
+                          !activityType.includes('ورود') &&
+                          !activityType.includes('خروج') &&
+                          !activityType.includes('ثبت‌نام')) {
+                    show = true;
+                }
+
+                row.style.display = show ? '' : 'none';
+            });
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

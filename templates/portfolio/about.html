@@ -1,0 +1,170 @@
+<!-- templates/portfolio/about.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}درباره من - {{ personal_info.name }}{% endblock %}
+
+{% block content %}
+<!-- About Hero -->
+<!-- About Hero -->
+<section class="py-5 text-white position-relative overflow-hidden"
+         style="background:linear-gradient(135deg,#667eea 0%, #764ba2 100%);">
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center min-vh-25">
+      <div class="col-lg-8 text-center text-lg-start">
+        <h1 class="display-4 fw-bold animate__animated animate__fadeInDown" style="margin-left: 110px">درباره من</h1>
+        <p class="lead mb-0 animate__animated animate__fadeInUp animate__delay-1s" style="margin-left: 70px">
+          آشنایی بیشتر با من، مهارت‌ها و تجربیاتم
+        </p>
+      </div>
+    </div>
+  </div>
+  <!-- animated shape -->
+  <svg class="position-absolute bottom-0 start-0 w-100" preserveAspectRatio="none" height="80" viewBox="0 0 1200 120">
+    <path fill="#fff" d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25"></path>
+  </svg>
+</section>
+
+<!-- Personal Info -->
+<!-- Personal Info -->
+<section class="py-5">
+  <div class="container">
+    <div class="row align-items-center gx-5">
+      <!-- Photo -->
+      <div class="col-lg-4 text-center mb-4 mb-lg-0">
+        <div class="glass-card p-3 p-xl-4 rounded-4 shadow-lg d-inline-block">
+          {% if personal_info and personal_info.profile_image %}
+          <img src="{{ personal_info.profile_image.url }}"
+               alt="{{ personal_info.name }}"
+               class="img-fluid rounded-3" width="320" height="320" style="object-fit:cover;">
+          {% else %}
+          <div class="bg-light rounded-3 d-inline-block p-5">
+            <i class="fas fa-user fa-5x text-muted"></i>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Bio & Details -->
+      <div class="col-lg-8">
+        <h2 class="fw-bold mb-3">
+          سلام، من
+          <span class="text-primary">
+            {% if personal_info %}{{ personal_info.name }}{% else %}[نام شما]{% endif %}
+          </span>
+          هستم
+        </h2>
+
+        {% if personal_info %}
+        <div class="lead mb-4 text-secondary">{{ personal_info.full_bio|safe }}</div>
+        {% else %}
+        <p class="text-muted">لطفاً اطلاعات شخصی خود را در پنل مدیریت وارد کنید.</p>
+        {% endif %}
+
+        <!-- Details -->
+        <div class="row mb-4">
+          <div class="col-sm-6">
+            <ul class="list-unstyled">
+              {% if personal_info %}
+              <li class="mb-2"><i class="fas fa-briefcase text-primary me-2"></i><strong>عنوان شغلی:</strong> {{ personal_info.title }}</li>
+              <li class="mb-2"><i class="fas fa-envelope text-danger me-2"></i><strong>ایمیل:</strong> {{ personal_info.email }}</li>
+              <li class="mb-2"><i class="fas fa-phone text-success me-2"></i><strong>تلفن:</strong> {{ personal_info.phone }}</li>
+              {% endif %}
+            </ul>
+          </div>
+          <div class="col-sm-6">
+            <ul class="list-unstyled">
+              {% if personal_info %}
+              <li class="mb-2"><i class="fas fa-map-marker-alt text-info me-2"></i><strong>آدرس:</strong> {{ personal_info.address }}</li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+
+        {% if personal_info and personal_info.resume_file %}
+        <a href="{{ personal_info.resume_file.url }}" download
+           class="btn btn-gradient rounded-pill px-4">
+          <i class="fas fa-download me-2"></i>دانلود رزومه
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Skills by Category -->
+<!-- Skills by Category -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row">
+      <div class="col-12 text-center mb-5">
+        <h2 class="fw-bold">مهارت‌های تخصصی</h2>
+        <p class="text-muted">دسته‌بندی شده بر اساس حوزه‌های مختلف</p>
+      </div>
+    </div>
+
+    {% for category in skill_categories %}
+    <div class="glass-card rounded-4 p-4 p-lg-5 mb-4">
+      <h4 class="mb-4 text-primary text-center">{{ category.name }}</h4>
+
+      <!-- flex-box wrapper -->
+      <div class="d-flex flex-wrap justify-content-center skill-wrapper">
+        {% for skill in category.skill_set.all %}
+        <div class="skill-item mb-4">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="fw-bold">{{ skill.name }}</span>
+            <span class="badge bg-primary rounded-pill">{{ skill.percentage }}%</span>
+          </div>
+          <div class="progress rounded-pill" style="height:10px; width:260px;">
+            <div class="progress-bar bg-gradient"
+                 role="progressbar"
+                 style="width:{{ skill.percentage }}%"
+                 aria-valuenow="{{ skill.percentage }}"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center">
+      <p class="text-muted">هیچ مهارتی اضافه نشده است.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<!-- Fun Facts -->
+<section class="py-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="border rounded p-4">
+                    <i class="fas fa-project-diagram fa-3x text-primary mb-3"></i>
+                    <h3 class="h2 fw-bold">{{ featured_projects.count }}+</h3>
+                    <p class="text-muted">پروژه انجام شده</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="border rounded p-4">
+                    <i class="fas fa-users fa-3x text-primary mb-3"></i>
+                    <h3 class="h2 fw-bold">{{ experiences.count }}+</h3>
+                    <p class="text-muted">همکاری موفق</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="border rounded p-4">
+                    <i class="fas fa-coffee fa-3x text-primary mb-3"></i>
+                    <h3 class="h2 fw-bold">1000+</h3>
+                    <p class="text-muted">فنجان قهوه</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="border rounded p-4">
+                    <i class="fas fa-award fa-3x text-primary mb-3"></i>
+                    <h3 class="h2 fw-bold">5+</h3>
+                    <p class="text-muted">جایزه و افتخار</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,168 @@
+<!-- templates/portfolio/blog.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}بلاگ - {{ personal_info.name }}{% endblock %}
+
+{% block content %}
+<!-- Blog Hero -->
+<section class="py-5 bg-info text-white">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold">بلاگ</h1>
+                <p class="lead">مقالات، آموزش‌ها و تجربیات شخصی</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search & Filter -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8">
+                <form method="get" class="d-flex">
+                    <input type="text"
+                           name="search"
+                           class="form-control me-2"
+                           placeholder="جستجو در مقالات..."
+                           value="{{ search_query }}">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <div class="text-muted">
+                    {{ page_obj.paginator.count }} مقاله یافت شد
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Posts -->
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            {% for post in page_obj %}
+            <div class="col-lg-6 mb-5">
+                <div class="card border-0 shadow-sm h-100">
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}"
+                         class="card-img-top"
+                         alt="{{ post.title }}"
+                         style="height: 250px; object-fit: cover;">
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ post.created_at|date:"Y/m/d" }}
+                            </small>
+                            {% if post.featured %}
+                            <span class="badge bg-warning text-dark">مقاله ویژه</span>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="card-title h5 fw-bold">
+                            <a href="{{ post.get_absolute_url }}" class="text-dark text-decoration-none">
+                                {{ post.title }}
+                            </a>
+                        </h3>
+
+                        <p class="card-text text-muted">
+                            {{ post.excerpt|truncatewords:25 }}
+                        </p>
+                    </div>
+
+                    <div class="card-footer bg-transparent">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ post.get_absolute_url }}" class="btn btn-outline-primary btn-sm">
+                                ادامه مطلب
+                                <i class="fas fa-arrow-left me-1"></i>
+                            </a>
+                            <small class="text-muted">
+                                زمان مطالعه: {{ post.content|wordcount|divisibleby:200|yesno:"۵,۱۰" }} دقیقه
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">مقاله‌ای یافت نشد</h4>
+                <p class="text-muted">
+                    {% if search_query %}
+                    هیچ مقاله‌ای با عبارت "{{ search_query }}" یافت نشد.
+                    {% else %}
+                    هنوز مقاله‌ای منتشر نشده است.
+                    {% endif %}
+                </p>
+                {% if search_query %}
+                <a href="{% url 'blog' %}" class="btn btn-primary">مشاهده همه مقالات</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.paginator.num_pages > 1 %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                                <i class="fas fa-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                                <i class="fas fa-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Newsletter CTA -->
+<section class="py-5 bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-4">از آخرین مقالات باخبر شوید</h2>
+        <p class="lead mb-4">با عضویت در خبرنامه، جدیدترین مطالب را در ایمیل خود دریافت کنید</p>
+        <form class="row g-3 justify-content-center">
+            <div class="col-auto">
+                <input type="email" class="form-control" placeholder="آدرس ایمیل شما">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">عضویت در خبرنامه</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

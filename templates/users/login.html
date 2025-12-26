@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ورود - {{ personal_info.name }}{{% endblock %}
+
+
+
+
+
+{% block content %}
+    <style>
+        :root {
+            --bg-gradient-start: #667eea;
+            --bg-gradient-end: #764ba2;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.25);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-gradient-start: #0f0c29;
+                --bg-gradient-end: #302b63;
+                --glass-bg: rgba(0, 0, 0, 0.25);
+                --glass-border: rgba(255, 255, 255, 0.1);
+            }
+        }
+
+
+        .login-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.2rem;
+            animation: fadeSlideUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        @keyframes fadeSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-floating > .form-control:focus ~ label,
+        .form-floating > .form-control:not(:placeholder-shown) ~ label {
+            color: #6f42c1;
+            direction: ltr;
+            text-align: left;
+
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.03);
+        }
+
+        .pwd-toggle {
+            cursor: pointer;
+            position: absolute;
+            right: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 5;
+        }
+
+        .form-control,
+        .form-floating > .form-control,
+        .form-floating > label {
+            text-align: left !important;
+            direction: ltr !important;
+        }
+
+
+
+
+
+        /* برای فارسی‌بودن برچسب‌ها ولی چپ‌چین */
+        .form-floating > label {
+            right: 0;
+            left: auto;
+            text-align: left;
+        }
+
+        .pwd-toggle {
+            left: 0.75rem; /* قبل‌تر right بود */
+            right: auto;
+        }
+    </style>
+    <br><br>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-8">
+                <div class="card login-card shadow-lg">
+
+                    <div class="card-header text-center bg-transparent border-0 pt-4">
+                        <h2 class="fw-bold text-white">خوش برگشتی 👋</h2>
+                        <p class="text-white-50 mb-0">لطفاً وارد حساب خود شوید</p>
+                    </div>
+
+                    <div class="card-body px-4 pb-4">
+                        {% if messages %}
+                            <div class="messages mb-3">
+                                {% for message in messages %}
+                                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show"
+                                         role="alert">
+                                        {{ message }}
+                                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <form method="post" novalidate autocomplete="off">
+                            {% csrf_token %}
+
+                            {% for field in form %}
+                                <div class="form-floating mb-3">
+                                    {{ field }}
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+
+                                    {% if field.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in field.errors %}{{ error }}{% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+
+                            <!-- نمایش/مخفی رمز -->
+                            <script>
+                                document.addEventListener('DOMContentLoaded', () => {
+                                    const pwd = document.querySelector('input[type="password"]');
+                                    if (!pwd) return;
+                                    pwd.classList.add('pe-5');
+                                    const toggle = document.createElement('span');
+                                    toggle.className = 'pwd-toggle text-muted';
+                                    toggle.innerHTML = '<i class="fa fa-eye"></i>';
+                                    toggle.addEventListener('click', () => {
+                                        const type = pwd.getAttribute('type') === 'password' ? 'text' : 'password';
+                                        pwd.setAttribute('type', type);
+                                        toggle.querySelector('i').classList.toggle('fa-eye-slash');
+                                    });
+                                    pwd.parentElement.style.position = 'relative';
+                                    pwd.parentElement.appendChild(toggle);
+                                });
+                            </script>
+
+                            <div class="mb-3 form-check">
+                                <input class="form-check-input" type="checkbox" id="rememberMe" name="remember">
+                                <label class="form-check-label text-white-50" for="rememberMe">مرا به خاطر بسپار</label>
+                            </div>
+
+                            <div class="d-grid">
+                                <button class="btn btn-login btn-lg text-white" type="submit">
+                                    <i class="fas fa-sign-in-alt ms-1"></i>ورود
+                                </button>
+                            </div>
+                        </form>
+
+                        <hr class="my-4 text-white-50">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{% url 'users:password_reset' %}" class="text-white-50 text-decoration-none small">فراموشی
+                                رمز؟</a>
+                            <a href="{% url 'users:register' %}" class="text-white text-decoration-none small">ساخت حساب
+                                جدید</a>
+                        </div>
+
+                        <!-- OAuth سریع -->
+                        <div class="text-center mt-3">
+                            <p class="text-white-50 small mb-2">یا ورود با</p>
+                            <a href="#" class="btn btn-outline-light btn-sm me-2">
+                                <i class="fab fa-google"></i> Google
+                            </a>
+                            <a href="#" class="btn btn-outline-light btn-sm">
+                                <i class="fab fa-github"></i> GitHub
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

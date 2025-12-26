@@ -1,0 +1,1276 @@
+<!-- templates/portfolio/home.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}✨ پورتفولیوی حرفه‌ای | {{ personal_info.name|default:"من" }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* === HERO SECTION MAGIC === */
+    .hero-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        background-size: 400% 400%;
+        animation: gradientBG 15s ease infinite;
+        padding-top: 80px;
+    }
+
+    @keyframes gradientBG {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+        animation: float 20s linear infinite;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0) rotate(0deg); }
+        100% { transform: translateY(-100px) rotate(360deg); }
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+        padding: 2rem;
+    }
+
+    .hero-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 4rem;
+        font-weight: bold;
+        margin-bottom: 1.5rem;
+        text-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        position: relative;
+        display: inline-block;
+    }
+
+    .hero-title::after {
+        content: '🚀';
+        position: absolute;
+        top: -20px;
+        right: -40px;
+        font-size: 3rem;
+        animation: rocketFly 3s ease-in-out infinite;
+    }
+
+    @keyframes rocketFly {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(10deg); }
+    }
+
+    .hero-subtitle {
+        font-size: 1.8rem;
+        margin-bottom: 2rem;
+        opacity: 0.9;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        display: inline-block;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-bio {
+        font-size: 1.2rem;
+        max-width: 600px;
+        margin: 0 auto 3rem;
+        line-height: 1.8;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 2rem;
+        border-radius: 20px;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 1.5rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+    }
+
+    .hero-btn {
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 1.1rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+        border: 2px solid transparent;
+        min-width: 180px;
+    }
+
+    .hero-btn::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        z-index: -1;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: scaleX(0);
+        transform-origin: left;
+    }
+
+    .hero-btn:hover::before {
+        transform: scaleX(1);
+    }
+
+    .hero-btn-primary {
+        background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        color: white;
+        box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+    }
+
+    .hero-btn-secondary {
+        background: transparent;
+        color: white;
+        border-color: white;
+        backdrop-filter: blur(10px);
+    }
+
+    .hero-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-btn-primary:hover {
+        color: #ff6b6b;
+    }
+
+    .hero-btn-secondary:hover {
+        background: white;
+        color: #667eea;
+    }
+
+    .hero-image-container {
+        position: relative;
+        margin: 3rem auto;
+        max-width: 300px;
+    }
+
+    .hero-image {
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid transparent;
+        background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c) border-box;
+        animation: borderRotate 10s linear infinite;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        position: relative;
+        z-index: 2;
+    }
+
+    @keyframes borderRotate {
+        0% { background-position: 0% 50%; }
+        100% { background-position: 400% 50%; }
+    }
+
+    .hero-image-glow {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 350px;
+        height: 350px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+        filter: blur(40px);
+        opacity: 0.5;
+        animation: pulseGlow 3s ease-in-out infinite;
+        z-index: 1;
+    }
+
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+        50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.1); }
+    }
+
+    /* === STATS SECTION === */
+    .stats-section {
+        padding: 6rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stats-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 10% 20%, rgba(102, 126, 234, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 90% 80%, rgba(118, 75, 162, 0.1) 0%, transparent 50%);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        position: relative;
+        z-index: 2;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        transform: scaleX(0);
+        transition: transform 0.6s ease;
+        transform-origin: left;
+    }
+
+    .stat-card:hover::before {
+        transform: scaleX(1);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-icon {
+        font-size: 3rem;
+        margin-bottom: 1.5rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        display: inline-block;
+    }
+
+    .stat-number {
+        font-size: 3.5rem;
+        font-weight: bold;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        margin-bottom: 0.5rem;
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 1.2rem;
+        color: #666;
+        font-weight: 500;
+    }
+
+    /* === SKILLS SECTION === */
+    .skills-section {
+        padding: 6rem 0;
+        background: white;
+        position: relative;
+    }
+
+    .section-title {
+        text-align: center;
+        font-family: 'Lalezar', cursive;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        position: relative;
+        display: inline-block;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100px;
+        height: 4px;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 2px;
+    }
+
+    .section-subtitle {
+        text-align: center;
+        color: #666;
+        font-size: 1.2rem;
+        margin-bottom: 3rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .skills-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .skill-item {
+        margin-bottom: 2rem;
+        position: relative;
+    }
+
+    .skill-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .skill-name {
+        font-weight: bold;
+        font-size: 1.2rem;
+        color: #333;
+    }
+
+    .skill-percentage {
+        font-weight: bold;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: 1.1rem;
+    }
+
+    .skill-bar-container {
+        height: 12px;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 6px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .skill-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        border-radius: 6px;
+        width: 0;
+        position: relative;
+        transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .skill-bar::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        animation: shine 2s infinite;
+    }
+
+    @keyframes shine {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    /* === PROJECTS SECTION === */
+    .projects-section {
+        padding: 6rem 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .projects-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .project-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .project-card:hover {
+        transform: translateY(-15px) scale(1.02);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    .project-image {
+        height: 250px;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+    }
+
+    .project-card:hover .project-image {
+        transform: scale(1.1);
+    }
+
+    .project-content {
+        padding: 2rem;
+        position: relative;
+        background: white;
+    }
+
+    .project-badge {
+        position: absolute;
+        top: -15px;
+        right: 2rem;
+        background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        font-weight: bold;
+        font-size: 0.9rem;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+    }
+
+    .project-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #333;
+    }
+
+    .project-description {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .project-tech {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .tech-tag {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+        padding: 0.3rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        color: white;
+        padding: 0.8rem 1.5rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .project-link:hover {
+        transform: translateX(-5px);
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    /* === BLOG SECTION === */
+    .blog-section {
+        padding: 6rem 0;
+        background: white;
+    }
+
+    .blog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2.5rem;
+        margin-top: 3rem;
+    }
+
+    .blog-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s ease;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .blog-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    .blog-image {
+        height: 200px;
+        width: 100%;
+        object-fit: cover;
+    }
+
+    .blog-content {
+        padding: 2rem;
+    }
+
+    .blog-meta {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .blog-date {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    .blog-badge {
+        background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        color: white;
+        padding: 0.2rem 0.8rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+
+    .blog-title {
+        font-size: 1.3rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        color: #333;
+        line-height: 1.4;
+    }
+
+    .blog-excerpt {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .blog-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #667eea;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .blog-link:hover {
+        gap: 1rem;
+        color: #764ba2;
+    }
+
+    /* === CTA SECTION === */
+    .cta-section {
+        padding: 8rem 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23ffffff' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E");
+        animation: float 20s linear infinite;
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+    }
+
+    .cta-title {
+        font-family: 'Lalezar', cursive;
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+        text-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .cta-text {
+        font-size: 1.3rem;
+        max-width: 600px;
+        margin: 0 auto 3rem;
+        line-height: 1.8;
+        opacity: 0.9;
+    }
+
+    .cta-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        background: white;
+        color: #667eea;
+        padding: 1.2rem 3rem;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-decoration: none;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-button::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #667eea, #764ba2);
+        z-index: -1;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        transform: scaleX(0);
+        transform-origin: right;
+    }
+
+    .cta-button:hover::before {
+        transform: scaleX(1);
+    }
+
+    .cta-button:hover {
+        color: white;
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    /* === RESPONSIVE DESIGN === */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            padding: 0.8rem 1.5rem;
+        }
+
+        .hero-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-btn {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+        }
+
+        .projects-grid,
+        .blog-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+        }
+
+        .cta-button {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+    }
+
+    /* === FLOATING ELEMENTS === */
+    .floating-element {
+        position: absolute;
+        animation: floatElement 6s ease-in-out infinite;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .floating-element:nth-child(1) {
+        top: 20%;
+        left: 10%;
+        animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+        top: 60%;
+        right: 15%;
+        animation-delay: 2s;
+    }
+
+    .floating-element:nth-child(3) {
+        bottom: 30%;
+        left: 20%;
+        animation-delay: 4s;
+    }
+
+    @keyframes floatElement {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(180deg); }
+    }
+
+    /* === TEXT ANIMATION === */
+    .animated-text {
+        background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        background-size: 300% 300%;
+        animation: gradientText 3s ease infinite;
+    }
+
+    @keyframes gradientText {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <!-- Floating Elements -->
+    <div class="floating-element">✨</div>
+    <div class="floating-element">🚀</div>
+    <div class="floating-element">💫</div>
+
+    <div class="container">
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1000">
+            <h1 class="hero-title">
+                <span class="animated-text">
+                    {% if personal_info %}
+                        {{ personal_info.name }}
+                    {% else %}
+                        خوش آمدید!
+                    {% endif %}
+                </span>
+            </h1>
+
+            <h2 class="hero-subtitle">
+                {% if personal_info %}
+                    {{ personal_info.title }}
+                {% else %}
+                    توسعه‌دهنده Full Stack
+                {% endif %}
+            </h2>
+
+            <div class="hero-bio" data-aos="fade-up" data-aos-delay="200">
+                {% if personal_info %}
+                    {{ personal_info.short_bio }}
+                {% else %}
+                    من یک توسعه‌دهنده پرشور با علاقه به ایجاد تجربیات دیجیتال استثنایی هستم. تخصص من در طراحی و توسعه راه‌حل‌های نوآورانه وب است.
+                {% endif %}
+            </div>
+
+            <div class="hero-actions" data-aos="fade-up" data-aos-delay="400">
+                <a href="{% url 'portfolio' %}" class="hero-btn hero-btn-primary">
+                    <i class="fas fa-rocket me-2"></i>
+                    مشاهده نمونه کارها
+                </a>
+                <a href="{% url 'contact' %}" class="hero-btn hero-btn-secondary">
+                    <i class="fas fa-paper-plane me-2"></i>
+                    تماس با من
+                </a>
+            </div>
+
+            <div class="hero-image-container" data-aos="zoom-in" data-aos-delay="600">
+                <div class="hero-image-glow"></div>
+                {% if personal_info and personal_info.profile_image %}
+                <img src="{{ personal_info.profile_image.url }}"
+                     alt="{{ personal_info.name }}"
+                     class="hero-image">
+                {% else %}
+                <div class="hero-image d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; font-size: 5rem;">
+                    <i class="fas fa-user-astronaut"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">دستاوردهای من</h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            آمار و ارقامی که نشان‌دهنده تجربه و تخصص من هستند
+        </p>
+
+        <div class="stats-grid">
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-icon">
+                    <i class="fas fa-code"></i>
+                </div>
+                <div class="stat-number">
+                    <span class="counter" data-target="{{ featured_projects.count|default:25 }}">0</span>+
+                </div>
+                <div class="stat-label">پروژه موفق</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number">
+                    <span class="counter" data-target="{{ experiences.count|default:3 }}">0</span>+
+                </div>
+                <div class="stat-label">سال تجربه</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-number">
+                    <span class="counter" data-target="50">0</span>+
+                </div>
+                <div class="stat-label">مشتری راضی</div>
+            </div>
+
+            <div class="stat-card" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-icon">
+                    <i class="fas fa-award"></i>
+                </div>
+                <div class="stat-number">
+                    <span class="counter" data-target="15">0</span>+
+                </div>
+                <div class="stat-label">جوایز کسب شده</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Skills Section -->
+<section class="skills-section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">مهارت‌های تخصصی</h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            تخصص‌ها و فناوری‌هایی که در آن‌ها مهارت دارم
+        </p>
+
+        <div class="skills-container">
+            {% for skill in skills %}
+            <div class="skill-item" data-aos="fade-right" data-aos-delay="{{ forloop.counter0|add:1|add:2|add:100 }}">
+                <div class="skill-header">
+                    <span class="skill-name">{{ skill.name }}</span>
+                    <span class="skill-percentage">{{ skill.percentage }}%</span>
+                </div>
+                <div class="skill-bar-container">
+                    <div class="skill-bar" data-width="{{ skill.percentage }}"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5" data-aos="fade-up">
+                <i class="fas fa-code fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">مهارتی اضافه نشده است</h4>
+                <p class="text-muted">لطفاً مهارت‌های خود را از پنل مدیریت اضافه کنید.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Projects Section -->
+<section class="projects-section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">پروژه‌های برتر</h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            برخی از بهترین کارهای منتخب من
+        </p>
+
+        <div class="projects-grid">
+            {% for project in featured_projects %}
+            <div class="project-card" data-aos="zoom-in" data-aos-delay="{% widthratio forloop.counter0 1 200 %}">
+                {% if project.image %}
+                <img src="{{ project.image.url }}" alt="{{ project.title }}" class="project-image">
+                {% else %}
+                <div class="project-image d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(45deg, #667eea, #764ba2); color: white; font-size: 3rem;">
+                    <i class="fas fa-project-diagram"></i>
+                </div>
+                {% endif %}
+
+                <div class="project-content">
+                    {% if project.featured %}
+                    <div class="project-badge">ویژه</div>
+                    {% endif %}
+
+                    <h3 class="project-title">{{ project.title }}</h3>
+                    <p class="project-description">{{ project.short_description|truncatewords:25 }}</p>
+
+                    <div class="project-tech">
+                        {% for tech in project.technologies|slice:":3" %}
+                        <span class="tech-tag">{{ tech }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <a href="{{ project.get_absolute_url }}" class="project-link">
+                        مشاهده جزئیات
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5" data-aos="fade-up">
+                <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">پروژه‌ای اضافه نشده است</h4>
+                <p class="text-muted">لطفاً پروژه‌های خود را از پنل مدیریت اضافه کنید.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="600">
+            <a href="{% url 'portfolio' %}" class="hero-btn hero-btn-primary">
+                مشاهده همه پروژه‌ها
+                <i class="fas fa-arrow-left ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Blog Section -->
+<section class="blog-section">
+    <div class="container">
+        <h2 class="section-title" data-aos="fade-up">آخرین مقالات</h2>
+        <p class="section-subtitle" data-aos="fade-up" data-aos-delay="200">
+            تازه‌ترین نوشته‌ها و تجربیات من
+        </p>
+
+        <div class="blog-grid">
+            {% for post in recent_posts %}
+            <div class="blog-card" data-aos="flip-up" data-aos-delay="{% widthratio forloop.counter0 1 200 %}">
+                {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}" class="blog-image">
+                {% else %}
+                <div class="blog-image d-flex align-items-center justify-content-center"
+                     style="background: linear-gradient(45deg, #4CAF50, #8BC34A); color: white; font-size: 2rem;">
+                    <i class="fas fa-newspaper"></i>
+                </div>
+                {% endif %}
+
+                <div class="blog-content">
+                    <div class="blog-meta">
+                        <span class="blog-date">
+                            <i class="fas fa-calendar"></i>
+                            {{ post.created_at|date:"Y/m/d" }}
+                        </span>
+                        {% if post.featured %}
+                        <span class="blog-badge">ویژه</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="blog-title">{{ post.title }}</h3>
+                    <p class="blog-excerpt">{{ post.excerpt|truncatewords:20 }}</p>
+
+                    <a href="{{ post.get_absolute_url }}" class="blog-link">
+                        ادامه مطلب
+                        <i class="fas fa-arrow-left"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5" data-aos="fade-up">
+                <i class="fas fa-newspaper fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">مقاله‌ای منتشر نشده است</h4>
+                <p class="text-muted">لطفاً مقالات خود را از پنل مدیریت اضافه کنید.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5" data-aos="fade-up" data-aos-delay="600">
+            <a href="{% url 'blog' %}" class="hero-btn hero-btn-secondary">
+                مشاهده همه مقالات
+                <i class="fas fa-arrow-left ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content" data-aos="zoom-in">
+            <h2 class="cta-title">آماده شروع پروژه‌ای جدید هستید؟</h2>
+            <p class="cta-text">
+                بیایید با هم همکاری کنیم! من آماده‌ام تا ایده‌های شما را به واقعیت تبدیل کنم.
+                چه یک وب‌سایت شخصی نیاز داشته باشید یا یک اپلیکیشن پیچیده، من اینجا هستم تا کمک کنم.
+            </p>
+            <a href="{% url 'contact' %}" class="cta-button">
+                شروع گفتگو
+                <i class="fas fa-comments"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Wait for page to load
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize counters
+        const counters = document.querySelectorAll('.counter');
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            const increment = target / 200;
+            let current = 0;
+
+            const updateCounter = () => {
+                if (current < target) {
+                    current += increment;
+                    counter.textContent = Math.floor(current);
+                    setTimeout(updateCounter, 10);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+
+            // Start counter when element is in viewport
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateCounter();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+
+            observer.observe(counter);
+        });
+
+        // Animate skill bars
+        const skillBars = document.querySelectorAll('.skill-bar');
+        skillBars.forEach(bar => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const width = bar.getAttribute('data-width');
+                        bar.style.width = width + '%';
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+
+            observer.observe(bar);
+        });
+
+        // Add hover effect to project cards
+        const projectCards = document.querySelectorAll('.project-card');
+        projectCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.zIndex = '10';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.zIndex = '1';
+            });
+        });
+
+        // Add typing effect to hero subtitle
+        const heroSubtitle = document.querySelector('.hero-subtitle');
+        if (heroSubtitle && typeof Typed !== 'undefined') {
+            const originalText = heroSubtitle.textContent;
+            heroSubtitle.textContent = '';
+
+            new Typed(heroSubtitle, {
+                strings: [originalText, '🚀 ' + originalText, '✨ ' + originalText],
+                typeSpeed: 50,
+                backSpeed: 30,
+                startDelay: 1000,
+                loop: true,
+                showCursor: true,
+                cursorChar: '|'
+            });
+        }
+
+        // Add parallax effect to hero section
+        window.addEventListener('scroll', function() {
+            const scrolled = window.pageYOffset;
+            const heroSection = document.querySelector('.hero-section');
+            if (heroSection) {
+                heroSection.style.backgroundPositionY = scrolled * 0.5 + 'px';
+            }
+        });
+
+        // Add sound effect to CTA button
+        const ctaButton = document.querySelector('.cta-button');
+        if (ctaButton) {
+            ctaButton.addEventListener('click', function(e) {
+                playSuccessSound();
+            });
+        }
+
+        function playSuccessSound() {
+            // Simple Web Audio API sound
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = 523.25; // C5
+                oscillator.type = 'sine';
+
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } catch (e) {
+                console.log('Web Audio API not supported');
+            }
+        }
+
+        // Add confetti effect on scroll to CTA
+        const ctaSection = document.querySelector('.cta-section');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    createConfetti();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        if (ctaSection) {
+            observer.observe(ctaSection);
+        }
+
+        function createConfetti() {
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#f5576c', '#4CAF50'];
+            for (let i = 0; i < 30; i++) {
+                const confetti = document.createElement('div');
+                confetti.style.cssText = `
+                    position: fixed;
+                    width: 15px;
+                    height: 15px;
+                    background: ${colors[Math.floor(Math.random() * colors.length)]};
+                    border-radius: 50%;
+                    top: -10px;
+                    left: ${Math.random() * 100}vw;
+                    z-index: 99999;
+                    pointer-events: none;
+                    font-size: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: white;
+                `;
+
+                const emojis = ['✨', '🚀', '💫', '⭐', '🌟'];
+                confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+
+                document.body.appendChild(confetti);
+
+                const animation = confetti.animate([
+                    {
+                        transform: `translateY(0) rotate(0deg) scale(1)`,
+                        opacity: 1
+                    },
+                    {
+                        transform: `translateY(${window.innerHeight}px) rotate(${Math.random() * 360}deg) scale(0.5)`,
+                        opacity: 0
+                    }
+                ], {
+                    duration: Math.random() * 2000 + 1000,
+                    easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)'
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Add mouse follower effect to hero buttons
+        const heroButtons = document.querySelectorAll('.hero-btn');
+        heroButtons.forEach(btn => {
+            btn.addEventListener('mousemove', function(e) {
+                const x = e.pageX - this.offsetLeft;
+                const y = e.pageY - this.offsetTop;
+
+                this.style.setProperty('--x', x + 'px');
+                this.style.setProperty('--y', y + 'px');
+            });
+        });
+
+        // Add CSS for mouse follower effect
+        const style = document.createElement('style');
+        style.textContent = `
+            .hero-btn {
+                --x: 0;
+                --y: 0;
+            }
+
+            .hero-btn::after {
+                content: '';
+                position: absolute;
+                top: var(--y);
+                left: var(--x);
+                width: 0;
+                height: 0;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+                transform: translate(-50%, -50%);
+                transition: width 0.5s, height 0.5s;
+            }
+
+            .hero-btn:hover::after {
+                width: 300px;
+                height: 300px;
+            }
+        `;
+        document.head.appendChild(style);
+    });
+</script>
+{% endblock %}
